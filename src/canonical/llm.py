@@ -167,16 +167,23 @@ def parse_json(text: str):
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
     try:
-        return json.loads(text)
+        return json.loads(text, strict=False)  # tolerate raw newlines/tabs inside strings
     except json.JSONDecodeError:
         m = re.search(r"(\{.*\}|\[.*\])", text, flags=re.S)
         if m:
-            return json.loads(m.group(1))
+            return json.loads(m.group(1), strict=False)
         raise
 
 
 def generate_json(prompt: str, system: str = "", **kw):
-    return parse_json(generate(prompt, system, json_mode=True, **kw))
+    """JSON from Gemini. A malformed reply (it happens with Flash-Lite) gets one fresh draw under a new cache key."""
+    try:
+        return parse_json(generate(prompt, system, json_mode=True, **kw))
+    except json.JSONDecodeError:
+        if kw.get("cache_only"):
+            raise
+        kw["sample"] = f"{kw.get('sample', 0)}-retry"
+        return parse_json(generate(prompt, system, json_mode=True, **kw))
 
 
 def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
