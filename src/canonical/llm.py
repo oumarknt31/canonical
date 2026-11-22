@@ -212,7 +212,9 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
             except Exception as e:
                 if _is_daily(str(e)):
                     raise DailyQuotaError(str(e)[:500]) from e
-                if attempt == 5 or not any(s_ in str(e) for s_ in ("429", "RESOURCE_EXHAUSTED", "500", "503")):
+                transient = ("429", "RESOURCE_EXHAUSTED", "500", "503", "UNAVAILABLE", "DEADLINE",
+                             "disconnected", "timed out", "Timeout", "Connection")
+                if attempt == 5 or not any(s_ in str(e) for s_ in transient):
                     raise LLMError(str(e)[:500]) from e
                 time.sleep(delay)
                 delay = min(delay * 2, 60)
