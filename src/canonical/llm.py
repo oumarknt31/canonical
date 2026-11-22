@@ -113,6 +113,23 @@ def _wait_turn():
         _last_call = time.time()
 
 
+# Embedding free tier: 100 texts/min and 30K tokens/min, where every text in a batch counts.
+# 50 texts (~9K tokens) every 40 s stays well under both; rejected bursts seem to count
+# against the 1,000/day cap, so pacing them matters more than speed.
+EMBED_BATCH = 50
+EMBED_GAP_S = 40.0
+_last_embed = 0.0
+
+
+def _wait_embed_turn():
+    global _last_embed
+    with _rate_lock:
+        now = time.time()
+        if now - _last_embed < EMBED_GAP_S:
+            time.sleep(EMBED_GAP_S - (now - _last_embed))
+        _last_embed = time.time()
+
+
 def _is_daily(msg: str) -> bool:
     """Free-tier per-day caps reset at midnight Pacific; retrying before then only wastes time."""
     return "PerDay" in msg or "per day" in msg.lower()
@@ -187,7 +204,7 @@ def generate_json(prompt: str, system: str = "", **kw):
 
 
 def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
-    """Embeddings with a per-text cache; batches of up to 100."""
+    """Embeddings with a per-text cache, sent in paced batches (see EMBED_BATCH / EMBED_GAP_S)."""
     from google.genai import types
 
     model = embed_model_name()
@@ -199,12 +216,12 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
             todo.append(i)
         else:
             out[i] = v
-    for s in range(0, len(todo), 100):
-        idx = todo[s:s + 100]
+    for s in range(0, len(todo), EMBED_BATCH):
+        idx = todo[s:s + EMBED_BATCH]
         batch = [texts[i] for i in idx]
-        delay = 5.0
+        delay = 60.0
         for attempt in range(6):
-            _wait_turn()
+            _wait_embed_turn()
             try:
                 r = client().models.embed_content(model=model, contents=batch,
                                                   config=types.EmbedContentConfig(task_type=task))
