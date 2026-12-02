@@ -121,12 +121,14 @@ EMBED_GAP_S = 40.0
 _last_embed = 0.0
 
 
-def _wait_embed_turn():
+def _wait_embed_turn(n: int = EMBED_BATCH):
+    """Space calls by batch size: a full batch waits EMBED_GAP_S, a single query about 1 s."""
     global _last_embed
+    gap = EMBED_GAP_S * n / EMBED_BATCH
     with _rate_lock:
         now = time.time()
-        if now - _last_embed < EMBED_GAP_S:
-            time.sleep(EMBED_GAP_S - (now - _last_embed))
+        if now - _last_embed < gap:
+            time.sleep(gap - (now - _last_embed))
         _last_embed = time.time()
 
 
@@ -221,7 +223,7 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
         batch = [texts[i] for i in idx]
         delay = 60.0
         for attempt in range(6):
-            _wait_embed_turn()
+            _wait_embed_turn(len(batch))
             try:
                 r = client().models.embed_content(model=model, contents=batch,
                                                   config=types.EmbedContentConfig(task_type=task))

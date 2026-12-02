@@ -58,8 +58,13 @@ def teach(anime: str, topic: str, condition: str = "D", sample: int = 0, log=lam
             log(f"Gate: {len(bad)} claim(s) rejected, regenerating once...")
             md2 = G.lesson_from_candidate(anime, card, res["chosen"], cands[0]["chunks"], sample=sample, feedback=fb)
             chk2 = G.check(anime, card, md2, sample=sample + 100)
-            res["first_draft"] = {"markdown": res["markdown"], "check": chk}
-            res["markdown"], chk = md2, chk2
+            err = lambda k: k["canon_unsupported"] + k["cs_contradicted"]  # noqa: E731
+            if err(chk2) < err(chk):  # keep the rewrite only if it actually checks better
+                res["first_draft"] = {"markdown": res["markdown"], "check": chk}
+                res["markdown"], chk = md2, chk2
+            else:
+                log("Gate: the rewrite was not better, keeping the first draft")
+                res["rejected_rewrite"] = {"markdown": md2, "check": chk2}
         res["check"] = chk
     res["seconds"] = round(time.time() - t0, 1)
     store.save_lesson(f"{anime}|{topic}|{condition}|{sample}", anime, topic, condition, sample, res)

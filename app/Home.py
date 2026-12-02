@@ -54,8 +54,9 @@ def show(lesson: dict, title: str):
     st.markdown(
         f'<span class="pill {"ok" if nu == 0 else "bad"}">{nc - nu}/{nc} anime facts verified</span>'
         f'<span class="pill {"ok" if ncx == 0 else "bad"}">{ncs - ncx}/{ncs} CS statements consistent</span>'
-        + (f'<span class="pill mute">fixed {d["first_draft"]["check"]["canon_unsupported"]} claims in a rewrite</span>'
-           if d.get("first_draft") else ""),
+        + (f'<span class="pill mute">rewrite cut flagged claims from '
+           f'{d["first_draft"]["check"]["canon_unsupported"] + d["first_draft"]["check"]["cs_contradicted"]} '
+           f'to {nu + ncx}</span>' if d.get("first_draft") else ""),
         unsafe_allow_html=True)
     body, sources = ui.render_citations(d["markdown"], lesson.get("anime", anime) if "anime" in lesson else anime)
     st.markdown(body)  # LLM text: never unsafe_allow_html
@@ -89,7 +90,11 @@ if mode.startswith("Checked") and cached["D"]:
                     unsafe_allow_html=True)
         st.markdown("")
         if d.get("ranking"):
-            st.markdown("**Why this one?** Five candidates, ranked by the analogy-quality model:")
+            from canonical.ranker import model_ready
+            st.markdown("**Why this one?** Five candidates, ranked by "
+                        + ("the analogy-quality model (Fit Score):" if model_ready()
+                           else "a structural heuristic (role coverage, relations that hold, valid citations); "
+                                "the learned Fit Score replaces it once trained on hand labels:"))
             for r in d["ranking"]:
                 st.progress(min(max(r["score"], 0.0), 1.0), text=f"{r['element']} ({r['score']:.2f})")
     st.divider()
