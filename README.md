@@ -47,8 +47,9 @@ cp .env.example .env                     # paste your key from https://aistudio.
 .venv/bin/python -m pytest -q tests                # offline tests
 ```
 
-Every LLM response is cached in `data/canonical.sqlite`, so reruns are free and showcase pairs work with no
-network.
+LLM responses are cached in `data/canonical.sqlite`. Requests that match the cache can be replayed without an
+API call; uncached requests need a configured API key and may incur usage charges. The app indicates when a
+selected pair is not cached.
 
 ## Evaluation (filled from real runs only)
 
