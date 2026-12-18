@@ -51,6 +51,9 @@ LLM responses are cached in `data/canonical.sqlite`. Requests that match the cac
 API call; uncached requests need a configured API key and may incur usage charges. The app indicates when a
 selected pair is not cached.
 
+The SQLite cache and `.env` file are ignored by Git. Keep a backup of `data/canonical.sqlite` if you want to
+preserve your local cached responses and experiment records when moving to another machine.
+
 ## Evaluation (filled from real runs only)
 
 | Metric | A: plain prompt | B: + canon RAG | C: + card + ranker | D: + faithfulness gate |
