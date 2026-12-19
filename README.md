@@ -49,6 +49,12 @@ cp .env.example .env                     # paste your key from https://aistudio.
 .venv/bin/python -m pytest -q tests                # offline tests
 ```
 
+To fetch just one corpus, pass its key, for example:
+
+```bash
+.venv/bin/python scripts/fetch_corpus.py naruto
+```
+
 LLM responses are cached in `data/canonical.sqlite`. Requests that match the cache can be replayed without an
 API call; uncached requests need a configured API key and may incur usage charges. The app indicates when a
 selected pair is not cached.
