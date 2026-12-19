@@ -65,6 +65,8 @@ LLM responses are cached in `data/canonical.sqlite`. Requests that match the cac
 API call; uncached requests need a configured API key and may incur usage charges. The app indicates when a
 selected pair is not cached.
 
+To pre-build the plain and checked lessons for the demo, run `.venv/bin/python scripts/cache_demo.py`. This can make API calls for lessons that are not already cached.
+
 The SQLite cache and `.env` file are ignored by Git. Keep a backup of `data/canonical.sqlite` if you want to
 preserve your local cached responses and experiment records when moving to another machine.
 
