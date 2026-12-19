@@ -80,6 +80,8 @@ preserve your local cached responses and experiment records when moving to anoth
 
 Classifier ROC-AUC (grouped CV, 95% cluster-bootstrap CI): see the Evidence page. Retrieval BM25 baseline on 51
 labelled queries: Recall@5 0.843, MRR 0.693. Dense and hybrid will be reported once embeddings are built.
+The retrieval evaluation treats a chunk as relevant when its page title matches a labelled title. It writes
+results to `data/results/retrieval_eval.json` and compares available modes using paired bootstrap intervals.
 
 ## Data and licensing
 
