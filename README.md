@@ -32,6 +32,8 @@ CUNY Tech Prep, Data Science track, Fall 2026. Solo project.
 
 ## Run it
 
+You will need Python 3.11 and [uv](https://docs.astral.sh/uv/). The full pipeline also needs a Gemini API key.
+
 ```bash
 cd canonical
 uv venv .venv --python 3.11 && uv pip install --python .venv/bin/python -r requirements.txt
