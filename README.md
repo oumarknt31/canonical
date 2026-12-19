@@ -55,6 +55,12 @@ To fetch just one corpus, pass its key, for example:
 .venv/bin/python scripts/fetch_corpus.py naruto
 ```
 
+To build a BM25-only index without embedding calls, run:
+
+```bash
+.venv/bin/python scripts/build_index.py --no-embed
+```
+
 LLM responses are cached in `data/canonical.sqlite`. Requests that match the cache can be replayed without an
 API call; uncached requests need a configured API key and may incur usage charges. The app indicates when a
 selected pair is not cached.
