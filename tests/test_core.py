@@ -4,11 +4,15 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
 from canonical.config import CARDS_DIR, TOPICS, load_card  # noqa: E402
 from canonical.features import FEATURES, compute, heuristic_score  # noqa: E402
+from canonical import retrieval  # noqa: E402
 from canonical.retrieval import rrf, tokens  # noqa: E402
 
 CHUNKS = [
@@ -61,3 +65,28 @@ def test_rrf_prefers_agreement():
 
 def test_tokens_drop_stopwords():
     assert tokens("The Rasengan is a sphere of chakra") == ["rasengan", "sphere", "chakra"]
+
+
+def test_bm25_rebuild_removes_old_embeddings(tmp_path, monkeypatch):
+    anime_dir = tmp_path / "naruto"
+    anime_dir.mkdir()
+    np.save(anime_dir / "emb.npy", np.ones((2, 3)))
+    monkeypatch.setattr(retrieval, "ANIME_DIR", tmp_path)
+    monkeypatch.setattr(retrieval, "chunk_pages", lambda _: [CHUNKS[0]])
+
+    retrieval.build_index("naruto", embed=False, log=lambda _: None)
+
+    assert not (anime_dir / "emb.npy").exists()
+    assert json.loads((anime_dir / "chunks.jsonl").read_text())["id"] == CHUNKS[0]["id"]
+
+
+def test_missing_corpus_does_not_overwrite_index(tmp_path, monkeypatch):
+    anime_dir = tmp_path / "naruto"
+    anime_dir.mkdir()
+    (anime_dir / "chunks.jsonl").write_text("existing index")
+    monkeypatch.setattr(retrieval, "ANIME_DIR", tmp_path)
+    monkeypatch.setattr(retrieval, "chunk_pages", lambda _: [])
+
+    with pytest.raises(ValueError, match="fetch the corpus"):
+        retrieval.build_index("naruto", embed=False, log=lambda _: None)
+    assert (anime_dir / "chunks.jsonl").read_text() == "existing index"

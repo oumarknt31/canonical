@@ -38,6 +38,8 @@ def chunk_pages(anime: str) -> list[dict]:
         n = 0
         for sec in p["sections"]:
             words = sec["text"].split()
+            if not words:
+                continue
             step = CHUNK_WORDS - OVERLAP
             for s in range(0, max(len(words) - OVERLAP, 1), step):
                 piece = words[s:s + CHUNK_WORDS]
@@ -61,6 +63,12 @@ def build_index(anime: str, embed: bool = True, log=print) -> dict:
 
     d = ANIME_DIR / anime
     chunks = chunk_pages(anime)
+    if not chunks:
+        raise ValueError(f"No corpus chunks for {anime!r}; fetch the corpus before building the index.")
+    # Embeddings correspond to the previous chunk order, so invalidate them before
+    # replacing chunks even when this build is BM25-only or embedding later fails.
+    Index.load.cache_clear()
+    (d / "emb.npy").unlink(missing_ok=True)
     (d / "chunks.jsonl").write_text("\n".join(json.dumps(c, ensure_ascii=False) for c in chunks) + "\n")
     log(f"  [{anime}] {len(chunks)} chunks")
     if embed:
