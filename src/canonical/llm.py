@@ -187,11 +187,16 @@ def parse_json(text: str):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S)
     try:
         return json.loads(text, strict=False)  # tolerate raw newlines/tabs inside strings
-    except json.JSONDecodeError:
-        m = re.search(r"(\{.*\}|\[.*\])", text, flags=re.S)
-        if m:
-            return json.loads(m.group(1), strict=False)
-        raise
+    except json.JSONDecodeError as original:
+        decoder = json.JSONDecoder(strict=False)
+        for i, char in enumerate(text):
+            if char in "{[":
+                try:
+                    value, _ = decoder.raw_decode(text, i)
+                    return value
+                except json.JSONDecodeError:
+                    continue
+        raise original
 
 
 def generate_json(prompt: str, system: str = "", **kw):

@@ -43,3 +43,7 @@ def test_incomplete_embedding_batch_is_rejected(monkeypatch):
         models=SimpleNamespace(embed_content=lambda **kwargs: SimpleNamespace(embeddings=[]))))
     with pytest.raises(llm.LLMError, match="Expected 1 embeddings, received 0"):
         llm.embed(["example"])
+
+
+def test_parse_json_with_extra_prose_and_braces():
+    assert llm.parse_json('Result: {"ok": true} (example {not json})') == {"ok": True}
