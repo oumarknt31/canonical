@@ -45,6 +45,8 @@ def brainstorm(anime: str, card: dict, *, round_: int = 0) -> list[dict]:
 
 
 def retrieve_for(anime: str, queries: list[str], per_query: int = 4, cap: int = 24) -> list[dict]:
+    if cap <= 0 or per_query <= 0 or not queries:
+        return []
     idx = Index.load(anime)
     seen, out = set(), []
     for q in queries:
@@ -52,7 +54,9 @@ def retrieve_for(anime: str, queries: list[str], per_query: int = 4, cap: int = 
             if c["id"] not in seen:
                 seen.add(c["id"])
                 out.append(c)
-    return out[:cap]
+                if len(out) == cap:
+                    return out
+    return out
 
 
 # ---------------------------------------------------------------- condition A / B lessons
