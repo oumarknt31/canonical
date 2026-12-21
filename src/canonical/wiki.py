@@ -82,6 +82,9 @@ def clean_sections(html: str) -> list[dict]:
             continue
         if stopped:
             continue
+        # The parent list item's text already includes nested paragraphs and items.
+        if el.find_parent("li") is not None:
+            continue
         # skip list items that only contain navigation/links collections
         t = el.get_text(" ", strip=True)
         if t:

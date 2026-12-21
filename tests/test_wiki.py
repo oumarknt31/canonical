@@ -31,3 +31,11 @@ def test_api_reports_mediawiki_errors(monkeypatch):
     monkeypatch.setattr(wiki.time, "sleep", lambda _: None)
     with pytest.raises(RuntimeError, match="Invalid page"):
         wiki._api("naruto", action="parse")
+
+
+def test_nested_list_text_is_not_duplicated():
+    html = ("<div class='mw-parser-output'><ul><li>One two three four five six seven eight nine ten "
+            "<ul><li>eleven twelve thirteen fourteen fifteen sixteen</li></ul></li></ul></div>")
+    sections = wiki.clean_sections(html)
+    assert len(sections) == 1
+    assert sections[0]["text"].count("eleven") == 1
