@@ -144,8 +144,6 @@ def _key(*parts) -> str:
 def generate(prompt: str, system: str = "", *, json_mode: bool = False, temperature: float = 0.7,
              sample: int = 0, cache_only: bool = False) -> str:
     """Text (or JSON text) from Gemini, cached. `sample` distinguishes repeated draws."""
-    from google.genai import types
-
     model = model_name()
     key = _key(model, system, prompt, json_mode, temperature, sample)
     hit = store.cache_get(key)
@@ -153,6 +151,8 @@ def generate(prompt: str, system: str = "", *, json_mode: bool = False, temperat
         return hit
     if cache_only:
         raise LLMError("not cached")
+    from google.genai import types
+
     cfg = types.GenerateContentConfig(
         temperature=temperature,
         system_instruction=system or None,

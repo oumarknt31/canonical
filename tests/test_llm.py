@@ -15,3 +15,9 @@ def test_pick_does_not_return_models_that_do_not_match():
 
 def test_empty_embedding_request_needs_no_model_or_api():
     assert llm.embed([]) == []
+
+
+def test_cached_text_does_not_require_gemini_sdk(monkeypatch):
+    monkeypatch.setattr(llm, "model_name", lambda: "cached-model")
+    monkeypatch.setattr(llm.store, "cache_get", lambda key: "cached response")
+    assert llm.generate("prompt", cache_only=True) == "cached response"
