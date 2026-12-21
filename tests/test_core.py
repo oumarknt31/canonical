@@ -100,6 +100,17 @@ def test_missing_corpus_does_not_overwrite_index(tmp_path, monkeypatch):
     assert (anime_dir / "chunks.jsonl").read_text() == "existing index"
 
 
+def test_duplicate_chunk_ids_do_not_overwrite_index(tmp_path, monkeypatch):
+    anime_dir = tmp_path / "naruto"
+    anime_dir.mkdir()
+    (anime_dir / "chunks.jsonl").write_text("existing index")
+    monkeypatch.setattr(retrieval, "ANIME_DIR", tmp_path)
+    monkeypatch.setattr(retrieval, "chunk_pages", lambda _: [CHUNKS[0], CHUNKS[0]])
+    with pytest.raises(ValueError, match="Duplicate chunk IDs"):
+        retrieval.build_index("naruto", embed=False, log=lambda _: None)
+    assert (anime_dir / "chunks.jsonl").read_text() == "existing index"
+
+
 def test_search_rejects_unknown_mode_and_handles_nonpositive_limit():
     index = retrieval.Index.__new__(retrieval.Index)
     with pytest.raises(ValueError, match="Unknown retrieval mode"):

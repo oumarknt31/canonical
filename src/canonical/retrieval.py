@@ -65,6 +65,9 @@ def build_index(anime: str, embed: bool = True, log=print) -> dict:
     chunks = chunk_pages(anime)
     if not chunks:
         raise ValueError(f"No corpus chunks for {anime!r}; fetch the corpus before building the index.")
+    ids = [chunk["id"] for chunk in chunks]
+    if len(ids) != len(set(ids)):
+        raise ValueError(f"Duplicate chunk IDs for {anime!r}; resolve colliding page titles before indexing.")
     # Embeddings correspond to the previous chunk order, so invalidate them before
     # replacing chunks even when this build is BM25-only or embedding later fails.
     Index.load.cache_clear()
