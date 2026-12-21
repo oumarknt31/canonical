@@ -113,6 +113,12 @@ def test_condition_a_is_checked_too():
     assert r["chunk_ids"] == [] and "check" in r
 
 
+def test_unknown_condition_is_rejected():
+    from canonical.pipeline import teach
+    with pytest.raises(ValueError, match="Unknown ablation condition"):
+        teach("naruto", "recursion", "invalid")
+
+
 def test_classifier_trains_on_labels():
     from canonical import ranker
     from canonical.pipeline import make_candidates

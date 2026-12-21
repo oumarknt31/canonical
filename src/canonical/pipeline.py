@@ -25,6 +25,8 @@ def make_candidates(anime: str, topic: str, round_: int = 0, with_embed: bool = 
 
 
 def teach(anime: str, topic: str, condition: str = "D", sample: int = 0, log=lambda *_: None) -> dict:
+    if condition not in {"A", "B", "C", "D"}:
+        raise ValueError(f"Unknown ablation condition: {condition!r}")
     card = load_card(topic)
     t0 = time.time()
     res: dict = {"anime": anime, "topic": topic, "condition": condition, "sample": sample}
