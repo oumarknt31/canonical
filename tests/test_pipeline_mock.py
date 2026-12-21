@@ -128,6 +128,14 @@ def test_evaluation_requires_multiple_groups(monkeypatch):
     assert "at least two groups" in ranker.evaluate()["error"]
 
 
+def test_ranker_preserves_columns_with_all_missing_values():
+    from canonical import ranker
+    x = np.ones((4, len(ranker.FEATURES)))
+    x[:, 0] = np.nan
+    model = ranker.models()["logistic_regression"].fit(x, [0, 1, 0, 1])
+    assert len(model[-1].coef_[0]) == len(ranker.FEATURES)
+
+
 def test_classifier_trains_on_labels():
     from canonical import ranker
     from canonical.pipeline import make_candidates

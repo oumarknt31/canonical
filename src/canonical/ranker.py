@@ -61,9 +61,9 @@ def dataset() -> pd.DataFrame:
 
 
 def models():
-    lr = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
+    lr = make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True), StandardScaler(),
                        LogisticRegression(max_iter=2000, C=1.0, class_weight="balanced"))
-    rf = make_pipeline(SimpleImputer(strategy="median"),
+    rf = make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True),
                        RandomForestClassifier(n_estimators=400, min_samples_leaf=3, class_weight="balanced",
                                               random_state=0))
     return {"logistic_regression": lr, "random_forest": rf}
