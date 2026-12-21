@@ -130,6 +130,19 @@ def test_index_rejects_mismatched_embeddings(tmp_path, monkeypatch):
         retrieval.Index("naruto")
 
 
+@pytest.mark.parametrize("lines, message", [
+    ("", "no chunks"),
+    ((json.dumps(CHUNKS[0]) + "\n") * 2, "duplicate chunk IDs"),
+])
+def test_index_reports_invalid_chunk_files(tmp_path, monkeypatch, lines, message):
+    anime_dir = tmp_path / "naruto"
+    anime_dir.mkdir()
+    (anime_dir / "chunks.jsonl").write_text(lines)
+    monkeypatch.setattr(retrieval, "ANIME_DIR", tmp_path)
+    with pytest.raises(ValueError, match=message):
+        retrieval.Index("naruto")
+
+
 def test_bm25_stopword_only_query_returns_no_results():
     index = retrieval.Index.__new__(retrieval.Index)
     assert index.bm25_rank("the and is") == []

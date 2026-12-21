@@ -89,7 +89,11 @@ class Index:
         d = ANIME_DIR / anime
         self.anime = anime
         self.chunks = [json.loads(l) for l in (d / "chunks.jsonl").read_text().splitlines() if l.strip()]
+        if not self.chunks:
+            raise ValueError(f"Index for {anime!r} has no chunks; rebuild the index.")
         self.by_id = {c["id"]: c for c in self.chunks}
+        if len(self.by_id) != len(self.chunks):
+            raise ValueError(f"Index for {anime!r} contains duplicate chunk IDs; rebuild the index.")
         self.bm25 = BM25Okapi([tokens(f"{c['title']} {c['heading']} {c['text']}") for c in self.chunks])
         e = d / "emb.npy"
         self.emb = np.load(e) if e.exists() else None
