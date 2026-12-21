@@ -11,3 +11,7 @@ def test_pick_does_not_return_models_that_do_not_match():
     assert llm._pick(["gemini-flash-lite"], ["flash"], ["lite"]) is None
     assert llm._pick(["gemini-pro"], ["flash"], []) is None
     assert llm._pick(["gemini-flash"], ["flash"], []) == "gemini-flash"
+
+
+def test_empty_embedding_request_needs_no_model_or_api():
+    assert llm.embed([]) == []

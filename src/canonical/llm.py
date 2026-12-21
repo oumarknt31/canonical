@@ -207,6 +207,8 @@ def generate_json(prompt: str, system: str = "", **kw):
 
 def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
     """Embeddings with a per-text cache, sent in paced batches (see EMBED_BATCH / EMBED_GAP_S)."""
+    if not texts:
+        return []
     from google.genai import types
 
     model = embed_model_name()
