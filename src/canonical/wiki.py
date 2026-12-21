@@ -107,7 +107,8 @@ def fetch_anime(key: str, log=print) -> Path:
     done = set()
     if out.exists():
         for line in out.read_text().splitlines():
-            done.add(json.loads(line)["query"])
+            if line.strip():
+                done.add(json.loads(line)["query"])
     with out.open("a") as f:
         for q in cfg["pages"]:
             if q in done:
@@ -135,6 +136,8 @@ def load_pages(key: str) -> list[dict]:
         return []
     pages, seen = [], set()
     for line in p.read_text().splitlines():
+        if not line.strip():
+            continue
         d = json.loads(line)
         if d["title"] in seen:  # two queries can resolve to the same page
             continue
