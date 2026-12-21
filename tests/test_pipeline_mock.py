@@ -77,6 +77,15 @@ def isolated(monkeypatch, tmp_path):
     monkeypatch.setattr(llm, "generate_json", fake_json)
     monkeypatch.setattr(llm, "generate", fake_text)
     monkeypatch.setattr(llm, "embed", fake_embed)
+    from canonical.retrieval import Index
+
+    class FakeIndex:
+        def search(self, query, k=6):
+            return [{"id": CID, "title": "Shadow Clone Technique", "heading": "Overview",
+                     "text": "A dispelled clone transfers what it learned to the user.",
+                     "url": "https://example.com/shadow-clone", "revid": 1}]
+
+    monkeypatch.setattr(Index, "load", lambda anime: FakeIndex())
     from canonical import ranker
     monkeypatch.setattr(ranker, "LABELS_CSV", tmp_path / "labels.csv")
     monkeypatch.setattr(ranker, "MODELS_DIR", tmp_path / "models")
