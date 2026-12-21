@@ -44,6 +44,8 @@ def compute(cand: dict, card: dict, chunks: list[dict], embed=None) -> dict:
     by_id = {c["id"]: c for c in chunks}
     role_ids = [r["id"] for r in card["roles"]]
     rel_ids = [r["id"] for r in card["relations"]]
+    if not role_ids or not rel_ids:
+        raise ValueError("Concept cards must contain at least one role and one relation")
     rmap = {r.get("role_id"): r for r in cand.get("role_map", [])}
     lmap = {r.get("relation_id"): r for r in cand.get("relation_map", [])}
 

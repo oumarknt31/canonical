@@ -58,6 +58,13 @@ def test_features_reward_structure_and_citations():
     assert heuristic_score(good) > heuristic_score(shallow)
 
 
+def test_features_report_incomplete_concept_cards():
+    card = load_card("recursion")
+    card["roles"] = []
+    with pytest.raises(ValueError, match="at least one role and one relation"):
+        compute(cand(), card, CHUNKS)
+
+
 def test_rrf_prefers_agreement():
     assert rrf([["a", "b", "c"], ["b", "a", "d"]])[:2] in (["a", "b"], ["b", "a"])
     assert rrf([["x", "y"], ["y", "z"]])[0] == "y"
