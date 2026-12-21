@@ -35,7 +35,11 @@ def _api(wiki: str, **params) -> dict:
     r = SESSION.get(f"https://{wiki}.fandom.com/api.php", params=params, timeout=30)
     r.raise_for_status()
     time.sleep(DELAY)
-    return r.json()
+    data = r.json()
+    if "error" in data:
+        error = data["error"]
+        raise RuntimeError(f"MediaWiki API error: {error.get('info', error.get('code', 'unknown error'))}")
+    return data
 
 
 def resolve_title(wiki: str, query: str) -> str | None:
