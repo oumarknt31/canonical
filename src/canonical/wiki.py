@@ -116,6 +116,8 @@ def fetch_anime(key: str, log=print) -> Path:
         for line in out.read_text().splitlines():
             if line.strip():
                 done.add(json.loads(line)["query"])
+    # An interrupted or manually edited file may have a valid last line without a newline.
+    needs_newline = out.exists() and out.stat().st_size > 0 and not out.read_bytes().endswith(b"\n")
     with out.open("a") as f:
         for q in cfg["pages"]:
             if q in done:
@@ -129,6 +131,9 @@ def fetch_anime(key: str, log=print) -> Path:
                 page["query"] = q
                 page["anime"] = key
                 words = sum(len(s["text"].split()) for s in page["sections"])
+                if needs_newline:
+                    f.write("\n")
+                    needs_newline = False
                 f.write(json.dumps(page, ensure_ascii=False) + "\n")
                 f.flush()
                 log(f"  [{key}] {q!r} -> {page['title']!r}: {len(page['sections'])} sections, {words} words")

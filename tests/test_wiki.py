@@ -39,3 +39,16 @@ def test_nested_list_text_is_not_duplicated():
     sections = wiki.clean_sections(html)
     assert len(sections) == 1
     assert sections[0]["text"].count("eleven") == 1
+
+
+def test_resume_adds_missing_final_newline(tmp_path, monkeypatch):
+    directory = tmp_path / "naruto"
+    directory.mkdir()
+    old = {"query": "old", "title": "Old", "sections": []}
+    (directory / "pages.jsonl").write_text(json.dumps(old))
+    monkeypatch.setattr(wiki, "ANIME_DIR", tmp_path)
+    monkeypatch.setattr(wiki, "ANIME", {"naruto": {"wiki": "naruto", "pages": ["old", "new"]}})
+    monkeypatch.setattr(wiki, "resolve_title", lambda wiki_name, query: query)
+    monkeypatch.setattr(wiki, "fetch_page", lambda wiki_name, title: {"title": title, "sections": []})
+    wiki.fetch_anime("naruto", log=lambda *_: None)
+    assert [page["title"] for page in wiki.load_pages("naruto")] == ["Old", "new"]
