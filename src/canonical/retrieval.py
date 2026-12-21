@@ -99,7 +99,10 @@ class Index:
         return Index(anime)
 
     def bm25_rank(self, query: str, k: int = 20) -> list[str]:
-        s = self.bm25.get_scores(tokens(query))
+        query_tokens = tokens(query)
+        if not query_tokens:
+            return []
+        s = self.bm25.get_scores(query_tokens)
         return [self.chunks[i]["id"] for i in np.argsort(-s)[:k]]
 
     def dense_rank(self, query: str, k: int = 20) -> list[str]:

@@ -109,3 +109,8 @@ def test_index_rejects_mismatched_embeddings(tmp_path, monkeypatch):
 
     with pytest.raises(ValueError, match="does not match its chunks"):
         retrieval.Index("naruto")
+
+
+def test_bm25_stopword_only_query_returns_no_results():
+    index = retrieval.Index.__new__(retrieval.Index)
+    assert index.bm25_rank("the and is") == []
