@@ -47,3 +47,16 @@ def test_incomplete_embedding_batch_is_rejected(monkeypatch):
 
 def test_parse_json_with_extra_prose_and_braces():
     assert llm.parse_json('Result: {"ok": true} (example {not json})') == {"ok": True}
+
+
+def test_empty_embedding_vector_is_rejected(monkeypatch):
+    types = SimpleNamespace(EmbedContentConfig=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, "google", SimpleNamespace(genai=SimpleNamespace(types=types)))
+    monkeypatch.setitem(sys.modules, "google.genai", SimpleNamespace(types=types))
+    monkeypatch.setattr(llm, "embed_model_name", lambda: "model")
+    monkeypatch.setattr(llm.store, "embed_get", lambda key: None)
+    monkeypatch.setattr(llm, "_wait_embed_turn", lambda n: None)
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(models=SimpleNamespace(
+        embed_content=lambda **kwargs: SimpleNamespace(embeddings=[SimpleNamespace(values=[])]))))
+    with pytest.raises(llm.LLMError, match="empty vector"):
+        llm.embed(["example"])
