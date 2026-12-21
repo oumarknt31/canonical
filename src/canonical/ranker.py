@@ -70,6 +70,7 @@ def models():
 
 
 def evaluate(n_splits: int = 5) -> dict:
+    global _loaded
     df = dataset()
     if len(df) < 30 or df["y"].nunique() < 2:
         return {"error": f"need at least 30 labelled candidates with both classes; have {len(df)}"}
@@ -119,6 +120,7 @@ def evaluate(n_splits: int = 5) -> dict:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(final, MODELS_DIR / "ranker.joblib")
+    _loaded = None
     (RESULTS_DIR / "ranker_eval.json").write_text(json.dumps(res, indent=1))
     return res
 

@@ -138,7 +138,9 @@ def test_classifier_trains_on_labels():
         good = c["features"]["relation_holds"] == 1.0
         ranker.save_label({"candidate_id": c["id"], "overall": "good" if good else "bad", "canon_error": 0,
                            "cs_error": 0, "shallow": int(not good), "rater": "primary", "note": ""})
+    ranker._loaded = {"stale": True}
     res = ranker.evaluate()
     assert "error" not in res, res
+    assert ranker._loaded is None
     assert res["auc"]["logistic_regression"] > 0.9
     assert 0.0 <= ranker.score(store.load_candidates()[0]["features"]) <= 1.0
