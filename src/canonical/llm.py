@@ -58,7 +58,7 @@ def _pick(names: list[str], prefer: list[str], avoid: list[str]) -> str | None:
         for n in names:
             if p in n and not any(a in n for a in avoid):
                 return n
-    return names[0] if names else None
+    return None
 
 
 def model_name() -> str:

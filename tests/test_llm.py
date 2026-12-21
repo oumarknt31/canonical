@@ -1,0 +1,13 @@
+"""Offline tests for model selection and response handling."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from canonical import llm  # noqa: E402
+
+
+def test_pick_does_not_return_models_that_do_not_match():
+    assert llm._pick(["gemini-flash-lite"], ["flash"], ["lite"]) is None
+    assert llm._pick(["gemini-pro"], ["flash"], []) is None
+    assert llm._pick(["gemini-flash"], ["flash"], []) == "gemini-flash"
