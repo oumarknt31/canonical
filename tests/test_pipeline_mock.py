@@ -144,11 +144,14 @@ def test_classifier_trains_on_labels():
             make_candidates("naruto", t, round_=rnd)
     for c in store.load_candidates():
         good = c["features"]["relation_holds"] == 1.0
+        c["features"]["topic_sim"] = float("nan")
+        store.update_features(c["id"], c["features"])
         ranker.save_label({"candidate_id": c["id"], "overall": "good" if good else "bad", "canon_error": 0,
                            "cs_error": 0, "shallow": int(not good), "rater": "primary", "note": ""})
     ranker._loaded = {"stale": True}
     res = ranker.evaluate()
     assert "error" not in res, res
     assert ranker._loaded is None
+    assert "topic_sim" not in res["auc"]
     assert res["auc"]["logistic_regression"] > 0.9
     assert 0.0 <= ranker.score(store.load_candidates()[0]["features"]) <= 1.0

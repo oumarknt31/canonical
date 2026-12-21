@@ -88,7 +88,8 @@ def evaluate(n_splits: int = 5) -> dict:
             oof[name][te] = m.predict_proba(X[te])[:, 1]
     scores = {name: p for name, p in oof.items()}
     for b in BASELINES + ["heuristic"]:
-        scores[b] = df[b].fillna(df[b].median()).to_numpy(float)
+        if df[b].notna().any():
+            scores[b] = df[b].fillna(df[b].median()).to_numpy(float)
 
     def auc_ci(p, n_boot=1000, seed=0):
         rng = np.random.default_rng(seed)
