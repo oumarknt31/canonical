@@ -61,6 +61,7 @@ def test_features_reward_structure_and_citations():
 def test_rrf_prefers_agreement():
     assert rrf([["a", "b", "c"], ["b", "a", "d"]])[:2] in (["a", "b"], ["b", "a"])
     assert rrf([["x", "y"], ["y", "z"]])[0] == "y"
+    assert rrf([["a", "a", "b"], ["b"]])[0] == "b"
 
 
 def test_tokens_drop_stopwords():

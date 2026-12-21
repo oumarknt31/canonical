@@ -132,6 +132,10 @@ class Index:
 def rrf(rankings: list[list[str]], k: int = 60) -> list[str]:
     score: dict[str, float] = {}
     for r in rankings:
+        seen: set[str] = set()
         for pos, cid in enumerate(r):
+            if cid in seen:
+                continue
+            seen.add(cid)
             score[cid] = score.get(cid, 0.0) + 1.0 / (k + pos + 1)
     return sorted(score, key=lambda c: -score[c])
