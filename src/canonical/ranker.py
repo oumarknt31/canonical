@@ -75,6 +75,8 @@ def evaluate(n_splits: int = 5) -> dict:
         return {"error": f"need at least 30 labelled candidates with both classes; have {len(df)}"}
     X, y, g = df[FEATURES].to_numpy(float), df["y"].to_numpy(), df["group"].to_numpy()
     k = min(n_splits, df["group"].nunique())
+    if k < 2:
+        return {"error": "grouped cross-validation requires at least two groups and two splits"}
     oof = {name: np.zeros(len(df)) for name in models()}
     for tr, te in GroupKFold(n_splits=k).split(X, y, g):
         for name, m in models().items():

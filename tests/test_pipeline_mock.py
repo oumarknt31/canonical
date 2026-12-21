@@ -119,6 +119,15 @@ def test_unknown_condition_is_rejected():
         teach("naruto", "recursion", "invalid")
 
 
+def test_evaluation_requires_multiple_groups(monkeypatch):
+    import pandas as pd
+    from canonical import ranker
+    data = {name: [0.0] * 30 for name in ranker.FEATURES}
+    data.update(y=[0, 1] * 15, group=["one"] * 30)
+    monkeypatch.setattr(ranker, "dataset", lambda: pd.DataFrame(data))
+    assert "at least two groups" in ranker.evaluate()["error"]
+
+
 def test_classifier_trains_on_labels():
     from canonical import ranker
     from canonical.pipeline import make_candidates
