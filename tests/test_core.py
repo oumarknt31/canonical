@@ -98,3 +98,14 @@ def test_search_rejects_unknown_mode_and_handles_nonpositive_limit():
         index.search("query", mode="typo")
     assert index.search("query", k=0) == []
     assert index.search("query", k=-1) == []
+
+
+def test_index_rejects_mismatched_embeddings(tmp_path, monkeypatch):
+    anime_dir = tmp_path / "naruto"
+    anime_dir.mkdir()
+    (anime_dir / "chunks.jsonl").write_text(json.dumps(CHUNKS[0]) + "\n")
+    np.save(anime_dir / "emb.npy", np.ones((2, 3)))
+    monkeypatch.setattr(retrieval, "ANIME_DIR", tmp_path)
+
+    with pytest.raises(ValueError, match="does not match its chunks"):
+        retrieval.Index("naruto")

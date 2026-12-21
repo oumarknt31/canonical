@@ -90,6 +90,8 @@ class Index:
         self.bm25 = BM25Okapi([tokens(f"{c['title']} {c['heading']} {c['text']}") for c in self.chunks])
         e = d / "emb.npy"
         self.emb = np.load(e) if e.exists() else None
+        if self.emb is not None and (self.emb.ndim != 2 or self.emb.shape[0] != len(self.chunks)):
+            raise ValueError(f"Embedding index for {anime!r} does not match its chunks; rebuild the index.")
 
     @staticmethod
     @lru_cache(maxsize=8)
