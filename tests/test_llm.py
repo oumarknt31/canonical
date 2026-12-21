@@ -1,6 +1,9 @@
 """Offline tests for model selection and response handling."""
 import sys
+from types import SimpleNamespace
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -27,3 +30,16 @@ def test_cached_embeddings_do_not_require_gemini_sdk(monkeypatch):
     monkeypatch.setattr(llm, "embed_model_name", lambda: "cached-model")
     monkeypatch.setattr(llm.store, "embed_get", lambda key: [1.0, 2.0])
     assert llm.embed(["example"]) == [[1.0, 2.0]]
+
+
+def test_incomplete_embedding_batch_is_rejected(monkeypatch):
+    types = SimpleNamespace(EmbedContentConfig=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, "google", SimpleNamespace(genai=SimpleNamespace(types=types)))
+    monkeypatch.setitem(sys.modules, "google.genai", SimpleNamespace(types=types))
+    monkeypatch.setattr(llm, "embed_model_name", lambda: "model")
+    monkeypatch.setattr(llm.store, "embed_get", lambda key: None)
+    monkeypatch.setattr(llm, "_wait_embed_turn", lambda n: None)
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(
+        models=SimpleNamespace(embed_content=lambda **kwargs: SimpleNamespace(embeddings=[]))))
+    with pytest.raises(llm.LLMError, match="Expected 1 embeddings, received 0"):
+        llm.embed(["example"])

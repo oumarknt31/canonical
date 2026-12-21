@@ -241,6 +241,8 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
                     raise LLMError(str(e)[:500]) from e
                 time.sleep(delay)
                 delay = min(delay * 2, 60)
+        if len(r.embeddings) != len(idx):
+            raise LLMError(f"Expected {len(idx)} embeddings, received {len(r.embeddings)}")
         for i, emb in zip(idx, r.embeddings):
             out[i] = list(emb.values)
             store.embed_put(_key(model, task, texts[i]), model, out[i])
