@@ -90,3 +90,11 @@ def test_missing_corpus_does_not_overwrite_index(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="fetch the corpus"):
         retrieval.build_index("naruto", embed=False, log=lambda _: None)
     assert (anime_dir / "chunks.jsonl").read_text() == "existing index"
+
+
+def test_search_rejects_unknown_mode_and_handles_nonpositive_limit():
+    index = retrieval.Index.__new__(retrieval.Index)
+    with pytest.raises(ValueError, match="Unknown retrieval mode"):
+        index.search("query", mode="typo")
+    assert index.search("query", k=0) == []
+    assert index.search("query", k=-1) == []

@@ -110,6 +110,10 @@ class Index:
         return [self.chunks[i]["id"] for i in np.argsort(-s)[:k]]
 
     def search(self, query: str, k: int = 6, mode: str = "hybrid") -> list[dict]:
+        if mode not in {"bm25", "dense", "hybrid"}:
+            raise ValueError(f"Unknown retrieval mode: {mode!r}")
+        if k <= 0:
+            return []
         if mode == "bm25" or self.emb is None:
             ids = self.bm25_rank(query, k)
         elif mode == "dense":
