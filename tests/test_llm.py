@@ -21,3 +21,9 @@ def test_cached_text_does_not_require_gemini_sdk(monkeypatch):
     monkeypatch.setattr(llm, "model_name", lambda: "cached-model")
     monkeypatch.setattr(llm.store, "cache_get", lambda key: "cached response")
     assert llm.generate("prompt", cache_only=True) == "cached response"
+
+
+def test_cached_embeddings_do_not_require_gemini_sdk(monkeypatch):
+    monkeypatch.setattr(llm, "embed_model_name", lambda: "cached-model")
+    monkeypatch.setattr(llm.store, "embed_get", lambda key: [1.0, 2.0])
+    assert llm.embed(["example"]) == [[1.0, 2.0]]

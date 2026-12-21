@@ -209,8 +209,6 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
     """Embeddings with a per-text cache, sent in paced batches (see EMBED_BATCH / EMBED_GAP_S)."""
     if not texts:
         return []
-    from google.genai import types
-
     model = embed_model_name()
     out: list = [None] * len(texts)
     todo = []
@@ -220,6 +218,10 @@ def embed(texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float
             todo.append(i)
         else:
             out[i] = v
+    if not todo:
+        return out
+    from google.genai import types
+
     for s in range(0, len(todo), EMBED_BATCH):
         idx = todo[s:s + EMBED_BATCH]
         batch = [texts[i] for i in idx]
