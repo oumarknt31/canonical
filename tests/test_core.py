@@ -114,3 +114,12 @@ def test_index_rejects_mismatched_embeddings(tmp_path, monkeypatch):
 def test_bm25_stopword_only_query_returns_no_results():
     index = retrieval.Index.__new__(retrieval.Index)
     assert index.bm25_rank("the and is") == []
+
+
+def test_hybrid_search_requests_enough_candidates(monkeypatch):
+    index = retrieval.Index.__new__(retrieval.Index)
+    index.emb = np.ones((50, 1))
+    index.by_id = {str(i): {"id": str(i)} for i in range(50)}
+    monkeypatch.setattr(index, "bm25_rank", lambda query, k: list(index.by_id)[:k])
+    monkeypatch.setattr(index, "dense_rank", lambda query, k: list(index.by_id)[:k])
+    assert len(index.search("query", k=50)) == 50

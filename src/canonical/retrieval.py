@@ -124,7 +124,8 @@ class Index:
         elif mode == "dense":
             ids = self.dense_rank(query, k)
         else:
-            ids = rrf([self.bm25_rank(query, 30), self.dense_rank(query, 30)])[:k]
+            depth = max(30, k)
+            ids = rrf([self.bm25_rank(query, depth), self.dense_rank(query, depth)])[:k]
         return [self.by_id[i] for i in ids]
 
 
