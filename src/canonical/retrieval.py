@@ -110,7 +110,9 @@ class Index:
         if not query_tokens:
             return []
         s = self.bm25.get_scores(query_tokens)
-        return [self.chunks[i]["id"] for i in np.argsort(-s)[:k]]
+        terms = set(query_tokens)
+        matches = (i for i in np.argsort(-s) if terms.intersection(self.bm25.doc_freqs[i]))
+        return [self.chunks[i]["id"] for _, i in zip(range(max(k, 0)), matches)]
 
     def dense_rank(self, query: str, k: int = 20) -> list[str]:
         if self.emb is None:

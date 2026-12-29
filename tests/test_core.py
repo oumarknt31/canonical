@@ -148,6 +148,16 @@ def test_bm25_stopword_only_query_returns_no_results():
     assert index.bm25_rank("the and is") == []
 
 
+def test_bm25_excludes_documents_without_matching_terms():
+    index = retrieval.Index.__new__(retrieval.Index)
+    index.chunks = CHUNKS
+    index.bm25 = retrieval.BM25Okapi([
+        tokens(f"{c['title']} {c['heading']} {c['text']}") for c in CHUNKS
+    ])
+    assert index.bm25_rank("unrelatedword") == []
+    assert index.bm25_rank("rasengan") == [CHUNKS[1]["id"]]
+
+
 def test_hybrid_search_requests_enough_candidates(monkeypatch):
     index = retrieval.Index.__new__(retrieval.Index)
     index.emb = np.ones((50, 1))
