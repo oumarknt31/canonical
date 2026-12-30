@@ -128,6 +128,16 @@ def test_evaluation_requires_multiple_groups(monkeypatch):
     assert "at least two groups" in ranker.evaluate()["error"]
 
 
+def test_load_labels_preserves_each_raters_assessment():
+    from canonical import ranker
+    common = {"candidate_id": "one", "canon_error": 0, "cs_error": 0, "shallow": 0, "note": ""}
+    ranker.save_label({**common, "rater": "primary", "overall": "good"})
+    ranker.save_label({**common, "rater": "second", "overall": "bad"})
+    labels = ranker.load_labels(rater=None)
+    assert dict(zip(labels["rater"], labels["overall"])) == {"primary": "good", "second": "bad"}
+    assert list(ranker.load_labels("primary")["overall"]) == ["good"]
+
+
 def test_ranker_preserves_columns_with_all_missing_values():
     from canonical import ranker
     x = np.ones((4, len(ranker.FEATURES)))

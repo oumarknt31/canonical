@@ -31,7 +31,7 @@ def load_labels(rater: str | None = "primary") -> pd.DataFrame:
     df = pd.read_csv(LABELS_CSV)
     if rater:
         df = df[df["rater"] == rater]
-    return df.drop_duplicates("candidate_id", keep="last")
+    return df.drop_duplicates(["candidate_id", "rater"], keep="last")
 
 
 def save_label(row: dict) -> None:
