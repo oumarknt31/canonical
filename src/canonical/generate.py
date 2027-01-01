@@ -145,8 +145,10 @@ def extract_claims(markdown: str, *, sample: int = 0) -> list[dict]:
 def verify_claims(anime: str, card: dict, claims: list[dict], *, sample: int = 0) -> list[dict]:
     """Canon claims are checked against retrieved wiki passages (retrieved per claim, so the plain
     condition is judged on the same evidence as the others); CS claims against the concept card."""
+    if not claims:
+        return []
     name = ANIME[anime]["name"]
-    idx = Index.load(anime)
+    idx = Index.load(anime) if any(c.get("type") == "canon" for c in claims) else None
     evidence: dict[str, dict] = {}
     items = []
     for i, c in enumerate(claims):
